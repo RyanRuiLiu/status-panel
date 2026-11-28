@@ -1,0 +1,4 @@
+dbs:
+  - path: /data/status-panel.db
+    replica:
+      path: /backup
