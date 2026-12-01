@@ -10,4 +10,6 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: RyanRuiLiu/.github/.github/workflows/dependabot-auto-merge.yml@d323561f4e81810819c2bead813b660253a31e55
+    uses: RyanRuiLiu/.github/.github/workflows/dependabot-auto-merge.yml@a8617af54023b054783a76072bf14d5e0d50afdf
+    secrets:
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
