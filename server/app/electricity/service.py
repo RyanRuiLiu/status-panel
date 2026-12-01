@@ -4,9 +4,12 @@ import itertools
 import logging
 import string
 from datetime import UTC, date, datetime, time, timedelta, timezone
+from typing import Protocol
 
+import httpx
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
+from app.auth.service import MfaError
 from app.config import NotifyCard, NotifyConfig, Settings
 from app.electricity.repository import ElectricityRepository
 from app.electricity.schemas import ElectricityStatus
@@ -16,6 +19,7 @@ from app.integrations.ntu.errors import (
     NtuCheckoutError,
     NtuContractError,
     NtuError,
+    NtuMfaRequiredError,
 )
 from app.integrations.ntu.payment import BalanceClient
 from app.integrations.ntu.schemas import RoomRef
@@ -58,6 +62,7 @@ def _build_card(
     ]
     fields.append(CardHorizontalItem(keyname="时间", value=_time_text(now)))
     desc = cfg.get("desc")
+    action_url = cfg.get("action_url") or notify["action_url"]
     return TextNoticeCard(
         main_title=CardMainTitle(
             title=_render(cfg["title"], values),
@@ -65,7 +70,7 @@ def _build_card(
         ),
         source=CardSource(desc=notify["source_desc"], desc_color=cfg["severity"]),
         horizontal_content_list=fields,
-        card_action=CardAction(type=1, url=notify["action_url"]),
+        card_action=CardAction(type=1, url=_render(action_url, values)),
     )
 
 
@@ -144,6 +149,16 @@ class ElectricityService:
         )
 
 
+class MfaCoordinator(Protocol):
+    """轮询器依赖的 MFA 协调接口（MfaService 实现）。"""
+
+    def current(self) -> object | None: ...
+
+    async def auto_resend(self) -> str | None: ...
+
+    async def start(self) -> str: ...
+
+
 class ElectricityPoller:
     """定时抓取编排：抓取配置房间 → 落库 → 按状态转换推送通知卡片。"""
 
@@ -153,11 +168,13 @@ class ElectricityPoller:
         repository: ElectricityRepository,
         bot: WeComBot,
         settings: Settings,
+        mfa: MfaCoordinator | None = None,
     ):
         self._client = client
         self._repository = repository
         self._bot = bot
         self._settings = settings
+        self._mfa = mfa
         notify = settings.load_notify_cards()
         self._notify = notify
         self._cards = notify["cards"]
@@ -181,6 +198,14 @@ class ElectricityPoller:
         )
 
     async def poll_once(self) -> None:
+        if self._mfa is not None:
+            pending = self._mfa.current()
+            if pending is not None:
+                logger.info("多因子认证：待验证状态存在，跳过本轮查询")
+                token = await self._mfa.auto_resend()
+                if token is not None:
+                    await self._send_mfa_card(token)
+                return
         ref = RoomRef(
             xiaoqu_id=self._settings.ntu_xiaoqu_id,
             loudong_id=self._settings.ntu_loudong_id,
@@ -193,6 +218,9 @@ class ElectricityPoller:
             return
         except NtuCaptchaRequiredError as e:
             await self._alert("captcha", str(e))
+            return
+        except NtuMfaRequiredError:
+            await self._handle_mfa()
             return
         except NtuContractError as e:
             await self._alert("contract", f"{e} [{e.checkpoint}]")
@@ -208,6 +236,31 @@ class ElectricityPoller:
             return
         await self._repository.upsert_sample(balance)
         await self._on_success()
+
+    async def _handle_mfa(self) -> None:
+        if self._mfa is None:
+            await self._alert("mfa_error", "多因子认证服务未配置")
+            return
+        logger.warning("多因子认证：检测到认证要求，发送验证码")
+        try:
+            token = await self._mfa.start()
+        except (MfaError, NtuAuthError, httpx.HTTPError) as e:
+            await self._alert("mfa_error", str(e))
+            return
+        await self._send_mfa_card(token)
+        self._notified.add("mfa")
+
+    async def _send_mfa_card(self, token: str) -> None:
+        if not self._bot.enabled:
+            return
+        card = _build_card(
+            self._cards["mfa"],
+            self._notify,
+            datetime.now(UTC),
+            {"token": token},
+        )
+        await self._bot.send_text_notice_card(card)
+        logger.info("多因子认证：卡片已发送")
 
     async def _alert(self, kind: str, detail: str) -> None:
         self._outage_rounds += 1

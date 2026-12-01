@@ -84,9 +84,14 @@ npx tsc --noEmit
 | 组 | 键 | 说明 |
 | --- | --- | --- |
 | 认证 | `CAS_USERNAME` / `CAS_PASSWORD` | 学校统一身份认证凭据（密码错误 5 次锁号，勿试错） |
+| 认证 | `CAS_BROWSER_FINGERPRINT` | 服务器专用可信浏览器指纹（32 位十六进制；必填） |
 | 告警 | `WECOM_WEBHOOK_KEY` | 企业微信群机器人；留空禁用告警 |
 | 房间 | `NTU_XIAOQU_ID` / `NTU_LOUDONG_ID` / `NTU_ROOM_ID` | 抓取房间（单房间，必填） |
 | 浴室 | `SHOWER_BASE_URL` / `SHOWER_DEVICE_ID` | ntu-shower 服务端地址与目标设备 |
+
+## 统一身份认证验证
+
+学校要求多因子认证时，服务端自动发送短信并向企业微信群推送验证卡片；卡片链接指向 `/api/v1/auth/verify`，验证码在手机页面填写。验证成功后立即恢复电量采样。
 
 ## 部署
 

@@ -55,7 +55,7 @@ services:
       - web
 
   litestream:
-    image: ${LITESTREAM_IMAGE:-litestream/litestream:0.3}
+    image: ${LITESTREAM_IMAGE:-litestream/litestream:0.5}
     depends_on:
       migrate:
         condition: service_completed_successfully

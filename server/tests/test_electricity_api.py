@@ -26,7 +26,7 @@ async def api(tmp_path) -> AsyncIterator[tuple[httpx.AsyncClient, FastAPI]]:
     app.state.settings = settings
 
     transport = httpx.ASGITransport(app=app)
-    client = httpx.AsyncClient(transport=transport, base_url="http://test")
+    client = httpx.AsyncClient(transport=transport, base_url="http://test", trust_env=False)
     yield client, app
     await client.aclose()
     await engine.dispose()

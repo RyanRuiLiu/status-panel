@@ -9,12 +9,14 @@ import httpx
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI, Request
 
+from app.auth.router import router as auth_router
+from app.auth.service import MfaService
 from app.config import Settings
 from app.db import create_db_engine, create_session_factory
 from app.electricity.repository import ElectricityRepository
 from app.electricity.router import router as electricity_router
 from app.electricity.service import ElectricityPoller
-from app.integrations.ntu.payment import MOBILE_UA, NtuPaymentClient
+from app.integrations.ntu.payment import DESKTOP_UA, NtuPaymentClient
 from app.integrations.wecom import WeComBot
 
 
@@ -29,7 +31,9 @@ async def lifespan(app: FastAPI):
         raise RuntimeError(
             "CAS_USERNAME / CAS_PASSWORD 必填（缺凭据会反复提交空密码，账号可能被锁）"
         )
-    http = httpx.AsyncClient(timeout=15, headers={"User-Agent": MOBILE_UA})
+    if not settings.cas_browser_fingerprint:
+        raise RuntimeError("CAS_BROWSER_FINGERPRINT 必填（缺失会反复触发 MFA）")
+    http = httpx.AsyncClient(timeout=15, headers={"User-Agent": DESKTOP_UA})
     engine = create_db_engine(settings)
     session_factory = create_session_factory(engine)
 
@@ -37,7 +41,8 @@ async def lifespan(app: FastAPI):
         http, settings, session_path=Path(settings.db_path).parent / "session.json"
     )
     bot = WeComBot(http, settings.wecom_webhook_key)
-    poller = ElectricityPoller(client, ElectricityRepository(session_factory), bot, settings)
+    mfa = MfaService(client)
+    poller = ElectricityPoller(client, ElectricityRepository(session_factory), bot, settings, mfa)
 
     scheduler = AsyncIOScheduler()
     poller.register_jobs(scheduler)
@@ -46,6 +51,8 @@ async def lifespan(app: FastAPI):
     app.state.settings = settings
     app.state.http = http
     app.state.ntu = client
+    app.state.mfa = mfa
+    app.state.poller = poller
     app.state.session_factory = session_factory
 
     yield
@@ -57,6 +64,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="status-panel", version=version("status-panel"), lifespan=lifespan)
 app.include_router(electricity_router)
+app.include_router(auth_router)
 
 
 @app.get("/healthz")

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>统一身份认证</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #f7f7f7;
+      font-family: -apple-system, "PingFang SC", "Segoe UI", sans-serif;
+    }
+    main {
+      max-width: 400px;
+      margin: 8px auto 48px;
+      padding: 24px;
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 16px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+    p {
+      margin: 0;
+      color: #555;
+      font-size: 14px;
+    }
+    .message {
+      margin: 16px 0 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f2f2f2;
+      font-size: 14px;
+    }
+    .message:empty {
+      display: none;
+    }
+    form {
+      margin: 16px 0 0;
+    }
+    input[type="text"],
+    button {
+      box-sizing: border-box;
+      width: 100%;
+    }
+    input[type="text"] {
+      height: 56px;
+      padding: 0 14px;
+      border: 1px solid #ccc;
+      border-radius: 12px;
+      font-size: 24px;
+    }
+    button {
+      height: 48px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 12px;
+      background: #111;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button.secondary {
+      margin-top: 0;
+      border: 1px solid #ccc;
+      background: #fff;
+      color: #111;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>统一身份认证</h1>
+    <p>请输入绑定手机收到的验证码。</p>
+    <div class="message">$message</div>
+    <form method="post" action="/api/v1/auth/verify?token=$token" style="display: $form_display">
+      <input type="hidden" name="csrf_token" value="$csrf_token">
+      <input type="text" name="code" value="$code_value" inputmode="numeric" autocomplete="one-time-code" autofocus required>
+      <button type="submit">验证</button>
+    </form>
+    <form method="post" action="/api/v1/auth/verify/resend?token=$token" style="display: $resend_display">
+      <input type="hidden" name="csrf_token" value="$csrf_token">
+      <button type="submit" class="secondary">重新发送验证码</button>
+    </form>
+  </main>
+</body>
+</html>

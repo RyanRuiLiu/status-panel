@@ -4,6 +4,7 @@ import re
 
 import httpx
 
+from app.auth.service import MfaError
 from app.electricity.repository import ElectricityRepository
 from app.electricity.service import ElectricityPoller, ElectricityService
 from app.integrations.ntu.errors import (
@@ -11,12 +12,13 @@ from app.integrations.ntu.errors import (
     NtuCaptchaRequiredError,
     NtuCheckoutError,
     NtuContractError,
+    NtuMfaRequiredError,
     NtuQueryError,
 )
 from app.integrations.ntu.schemas import RoomRef
 from app.integrations.wecom import WeComBot
 from tests.conftest import make_settings
-from tests.fakes import FakeNtuClient
+from tests.fakes import FakeMfa, FakeNtuClient
 
 TIME_PATTERN = r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$"
 
@@ -28,7 +30,7 @@ def repo(session_factory) -> ElectricityRepository:
 def capture_bot() -> tuple[WeComBot, list[dict]]:
     """发送捕获替身：记录 payload，不触网。"""
     sent: list[dict] = []
-    bot = WeComBot(httpx.AsyncClient(), key="k")
+    bot = WeComBot(httpx.AsyncClient(trust_env=False), key="k")
 
     async def fake_send(card) -> None:
         sent.append(
@@ -113,6 +115,55 @@ async def test_poller_auth_alert(session_factory):
 
     assert title(sent, 0) == "登录凭据未通过验证"
     assert title(sent, 1) == "电量数据恢复更新"
+
+
+async def test_poller_mfa_alert(session_factory):
+    """多因子认证事件使用专用卡片；完成后推恢复卡片。"""
+    client = FakeNtuClient([NtuMfaRequiredError("学校要求多因子认证"), 98.0])
+    bot, sent = capture_bot()
+    mfa = FakeMfa(token="page-token-1")
+    poller = ElectricityPoller(client, repo(session_factory), bot, make_settings(), mfa)
+
+    await poller.poll_once()
+    mfa.clear()
+    await poller.poll_once()
+
+    assert len(client.calls) == 2
+    assert title(sent, 0) == "统一身份认证需短信验证"
+    assert sent[0]["template_card"]["card_action"]["url"].endswith("?token=page-token-1")
+    assert title(sent, 1) == "电量数据恢复更新"
+
+
+async def test_poller_mfa_start_failure_sends_mfa_error_card(session_factory):
+    """发码失败使用无链接的专用卡片；下一轮恢复后推恢复卡片。"""
+    client = FakeNtuClient([NtuMfaRequiredError("学校要求多因子认证"), 98.0])
+    bot, sent = capture_bot()
+    mfa = FakeMfa(start_error=MfaError("验证码发送失败"))
+    poller = ElectricityPoller(client, repo(session_factory), bot, make_settings(), mfa)
+
+    await poller.poll_once()
+    mfa.start_error = None
+    await poller.poll_once()
+
+    assert title(sent, 0) == "统一身份认证验证码发送失败"
+    assert "card_action" in sent[0]["template_card"]
+    assert title(sent, 1) == "电量数据恢复更新"
+
+
+async def test_poller_pending_skips_query(session_factory):
+    """pending 存在时只处理自动重发，不查询、不登录。"""
+    client = FakeNtuClient([])
+    bot, sent = capture_bot()
+    mfa = FakeMfa(token="page-token-2")
+    mfa.pending = object()
+    poller = ElectricityPoller(client, repo(session_factory), bot, make_settings(), mfa)
+
+    await poller.poll_once()
+
+    assert client.calls == []
+    assert mfa.auto_resends == 1
+    assert title(sent, 0) == "统一身份认证需短信验证"
+    assert sent[0]["template_card"]["card_action"]["url"].endswith("?token=page-token-2")
 
 
 async def test_poller_contract_alert_matches_event(session_factory):
@@ -204,7 +255,7 @@ async def test_poller_disabled_bot_skips_send(session_factory):
     err = NtuCaptchaRequiredError("学校要求滑块验证码，需人工登录一次恢复会话")
     client = FakeNtuClient([err, 98.0])
     bot, sent = capture_bot()
-    disabled = WeComBot(httpx.AsyncClient(), key="")
+    disabled = WeComBot(httpx.AsyncClient(trust_env=False), key="")
     disabled.send_text_notice_card = bot.send_text_notice_card
     poller = ElectricityPoller(client, repo(session_factory), disabled, make_settings())
 

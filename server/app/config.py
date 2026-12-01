@@ -18,10 +18,11 @@ class NotifyCard(TypedDict):
     desc: NotRequired[str]
     severity: Literal[0, 1, 2, 3]
     fields: list[list[str]]
+    action_url: NotRequired[str]
 
 
 class NotifyConfig(TypedDict):
-    """通知配置：整卡点击地址、断流轮数阈值、五类卡片文案"""
+    """通知配置：整卡点击地址、断流轮数阈值、各卡片文案"""
 
     action_url: str
     source_desc: str
@@ -34,6 +35,7 @@ class Settings(BaseSettings):
     pay_base_url: str = "https://pay.ntu.edu.cn"
     cas_username: str = ""
     cas_password: str = ""
+    cas_browser_fingerprint: str = ""
 
     # 抓取房间（单房间，.env 配置）：无默认值，缺配置启动即失败——没有房间应用无意义
     ntu_xiaoqu_id: int

@@ -3,13 +3,33 @@
 import base64
 from pathlib import Path
 
+import pytest
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.padding import PKCS7
 
-from app.integrations.ntu.cas import encrypt_password, extract_error_message, parse_login_page
+from app.integrations.ntu.cas import (
+    MfaPage,
+    encrypt_password,
+    extract_error_message,
+    parse_login_page,
+    parse_mfa_page,
+)
+from app.integrations.ntu.errors import NtuContractError
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SALT = "SynteticSalt0001"  # 合成 fixture 中的盐（与真实盐等长，AES-128 语义一致）
+MFA_PAGE = """
+<script>
+var reAuthParams = {
+    "service": "http:\\/\\/pay.ntu.edu.cn\\/MNetWorkUI\\/signAuthentication",
+    "reAuthUserId": "tester",
+    "reAuthType": "8",
+    "isMultifactor": "true",
+    "isSleepAccount": "0",
+    "ipAnomaly": "0"
+};
+</script>
+"""
 
 
 def _decrypt_as_server(ciphertext_b64: str, salt: str) -> str:
@@ -44,3 +64,28 @@ def test_parse_login_page_fixture():
 def test_extract_error_message():
     html = '<span id="showErrorTip"><span>您提供的用户名或者密码有误</span></span>'
     assert extract_error_message(html) == "您提供的用户名或者密码有误"
+
+
+def test_parse_mfa_page():
+    page = parse_mfa_page(MFA_PAGE)
+    assert page.service == "http://pay.ntu.edu.cn/MNetWorkUI/signAuthentication"
+    assert page.re_auth_user_id == "tester"
+    assert page.re_auth_type == "8"
+    assert page.is_multifactor == "true"
+    assert page.is_sleep_account == "0"
+    assert page.ip_anomaly == "0"
+
+
+def test_parse_mfa_page_missing_params_raises():
+    with pytest.raises(NtuContractError):
+        parse_mfa_page("<html><body>无参数</body></html>")
+
+
+def test_mfa_page_roundtrip():
+    page = parse_mfa_page(MFA_PAGE)
+    assert MfaPage.from_dict(page.to_dict()) == page
+
+
+def test_mfa_page_from_dict_invalid():
+    with pytest.raises(ValueError):
+        MfaPage.from_dict({"service": "x"})

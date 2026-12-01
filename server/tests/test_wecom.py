@@ -18,7 +18,7 @@ SEND_URL = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send"
 
 
 def make_bot(key: str = "test-key") -> WeComBot:
-    return WeComBot(httpx.AsyncClient(), key)
+    return WeComBot(httpx.AsyncClient(trust_env=False), key)
 
 
 def card() -> TextNoticeCard:

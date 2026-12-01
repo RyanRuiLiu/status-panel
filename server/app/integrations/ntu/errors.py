@@ -6,7 +6,15 @@ class NtuError(Exception):
 
 
 class NtuAuthError(NtuError):
-    """认证失败：凭据错误 / 登录未获得 CASTGC"""
+    """认证失败：凭据错误 / 登录最终 URL 为登录页"""
+
+
+class NtuMfaRequiredError(NtuError):
+    """学校要求多因子认证：完整登录未完成，需完成短信验证后继续。"""
+
+
+class NtuMfaTrustedError(NtuError):
+    """MFA 验证码已通过且信任已写入，但 pay 业务会话未建立。"""
 
 
 class NtuCaptchaRequiredError(NtuAuthError):

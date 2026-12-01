@@ -1,7 +1,10 @@
 """CAS 统一身份认证协议"""
 
 import base64
+import html as html_mod
+import re
 import secrets
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from bs4 import BeautifulSoup
@@ -44,6 +47,77 @@ class LoginPage:
     salt: str
     execution: str
     lt: str
+
+
+@dataclass(frozen=True)
+class MfaPage:
+    """MFA 页内联参数（reAuthParams），用于短信发码与验证码提交"""
+
+    service: str
+    re_auth_user_id: str
+    re_auth_type: str
+    is_multifactor: str
+    is_sleep_account: str
+    ip_anomaly: str
+
+    def to_dict(self) -> dict[str, str]:
+        return {
+            "service": self.service,
+            "re_auth_user_id": self.re_auth_user_id,
+            "re_auth_type": self.re_auth_type,
+            "is_multifactor": self.is_multifactor,
+            "is_sleep_account": self.is_sleep_account,
+            "ip_anomaly": self.ip_anomaly,
+        }
+
+    @classmethod
+    def from_dict(cls, raw: Mapping[str, object]) -> "MfaPage":
+        """从会话文件恢复；字段缺失或类型不符即抛 ValueError。"""
+
+        def text(key: str) -> str:
+            value = raw.get(key)
+            if not isinstance(value, str):
+                raise ValueError(f"MFA 页参数缺失或类型不符：{key}")
+            return value
+
+        return cls(
+            service=text("service"),
+            re_auth_user_id=text("re_auth_user_id"),
+            re_auth_type=text("re_auth_type"),
+            is_multifactor=text("is_multifactor"),
+            is_sleep_account=text("is_sleep_account"),
+            ip_anomaly=text("ip_anomaly"),
+        )
+
+
+def _mfa_param(block: str, key: str) -> str:
+    m = re.search(
+        r"""["']?""" + re.escape(key) + r"""["']?\s*:\s*(?:"([^"]*)"|'([^']*)'|([^,}\s]+))""",
+        block,
+    )
+    if m is None:
+        raise NtuContractError(f"MFA 页缺少参数 {key}", "MFA 页参数解析")
+    return next(g for g in m.groups() if g is not None)
+
+
+def parse_mfa_page(html: str) -> MfaPage:
+    """从 MFA 页内联 reAuthParams 提取短信验证所需参数。
+
+    页面中的 service 以 JSON 转义形式出现（\\/），解析后还原为真实 URL。
+    """
+    blocks = re.findall(r"<script[^>]*>(.*?)</script>", html, re.S)
+    block = next((b for b in blocks if "reAuthParams" in b), "")
+    if not block:
+        raise NtuContractError("MFA 页未找到 reAuthParams", "MFA 页参数解析")
+    service = html_mod.unescape(_mfa_param(block, "service")).replace("\\/", "/")
+    return MfaPage(
+        service=service,
+        re_auth_user_id=_mfa_param(block, "reAuthUserId"),
+        re_auth_type=_mfa_param(block, "reAuthType"),
+        is_multifactor=_mfa_param(block, "isMultifactor"),
+        is_sleep_account=_mfa_param(block, "isSleepAccount"),
+        ip_anomaly=_mfa_param(block, "ipAnomaly"),
+    )
 
 
 def parse_login_page(html: str) -> LoginPage:
