@@ -45,4 +45,4 @@ jobs:
           cache-dependency-path: miniprogram/package-lock.json
       - run: npm ci
       - run: node -e "const pkg = require('./package.json'); const lock = require('./package-lock.json'); if (pkg.version !== lock.version || pkg.version !== lock.packages[''].version) { throw new Error('version mismatch'); }"
-      - run: npx tsc --noEmit
+      - run: npm run check

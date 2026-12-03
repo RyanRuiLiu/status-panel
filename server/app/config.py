@@ -55,9 +55,9 @@ class Settings(BaseSettings):
     db_path: str = "data/status-panel.db"
 
     # 企业微信群机器人（空 = 禁用告警；填纯 key 或完整 webhook URL 均可）
-    wecom_webhook_key: str = ""
+    wecom_bot_key: str = ""
 
-    @field_validator("wecom_webhook_key", mode="before")
+    @field_validator("wecom_bot_key", mode="before")
     @classmethod
     def _normalize_webhook_key(cls, v: object) -> object:
         """粘贴完整 webhook URL 时自动截取 key 参数（确定性归一，非推断）。"""

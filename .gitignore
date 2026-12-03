@@ -5,9 +5,13 @@ __pycache__/
 
 # 环境与本地
 .env
+compose.env
+status-panel.local.env
 .probe/
 .pytest_cache/
-.coverage/
+.coverage
+.coverage.*
+htmlcov/
 .ruff_cache/
 
 # 日志与数据
@@ -17,6 +21,9 @@ backup/
 status-panel.env
 *.log
 *.db
+*.db-wal
+*.db-shm
+*.db-journal
 
 # 小程序
 node_modules/
@@ -29,4 +36,5 @@ project.private.config.json
 minitest/
 
 # 编辑器/工具工作区配置
+.vscode/
 .zcode/

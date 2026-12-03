@@ -4,7 +4,7 @@
 - 成功后写本地缓存；拉取失败时调用方回落缓存——后端短暂不可用不影响已安装用户。
 */
 
-import { BASE_URL, REQUEST_TIMEOUT_MS } from '../config'
+import { API_BASE_URL, REQUEST_TIMEOUT_MS } from '../config'
 import { logger } from './logger'
 
 export interface LaundryMachineConfig {
@@ -47,7 +47,7 @@ export function cachedConfig(): DisplayConfig | null {
 export function fetchDisplayConfig(): Promise<DisplayConfig | null> {
   return new Promise((resolve) => {
     wx.request({
-      url: `${BASE_URL}/api/v1/config`,
+      url: `${API_BASE_URL}/api/v1/config`,
       method: 'GET',
       timeout: REQUEST_TIMEOUT_MS,
       success: (res) => {

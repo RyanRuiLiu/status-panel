@@ -10,14 +10,11 @@
       "disablePlugins": [],
       "outputPath": ""
     },
-    "coverView": false,
     "postcss": true,
     "minified": true,
     "enhance": true,
-    "showShadowRootInWxmlPanel": false,
     "packNpmRelationList": [],
     "ignoreUploadUnusedFiles": true,
-    "compileHotReLoad": true,
     "skylineRenderEnable": true,
     "es6": true,
     "compileWorklet": false,
@@ -29,8 +26,7 @@
     "localPlugins": false,
     "condition": false,
     "swc": false,
-    "disableUseStrict": false,
-    "urlCheck": false
+    "disableUseStrict": false
   },
   "simulatorType": "wechat",
   "simulatorPluginLibVersion": {},

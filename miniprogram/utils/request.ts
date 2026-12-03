@@ -1,6 +1,6 @@
 /** 请求层：GET 读取 / 错误归一 / 失败实时日志。 */
 
-import { BASE_URL, REQUEST_TIMEOUT_MS } from '../config'
+import { API_BASE_URL, REQUEST_TIMEOUT_MS } from '../config'
 import { logger } from './logger'
 
 export class ApiError extends Error {
@@ -26,7 +26,7 @@ function logApiFailure(path: string, e: unknown): void {
 async function requestGet<T>(path: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     wx.request({
-      url: BASE_URL + path,
+      url: API_BASE_URL + path,
       method: 'GET',
       timeout: REQUEST_TIMEOUT_MS,
       success: (res) => {

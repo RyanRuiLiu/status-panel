@@ -16,7 +16,7 @@ jobs:
   docker:
     permissions:
       contents: read
-    uses: RyanRuiLiu/.github/.github/workflows/docker.yml@d323561f4e81810819c2bead813b660253a31e55
+    uses: RyanRuiLiu/.github/.github/workflows/docker.yml@main
     with:
       tags: |
         type=ref,event=branch
@@ -32,8 +32,8 @@ jobs:
     concurrency:
       group: deploy-status-panel
       cancel-in-progress: false
-    uses: RyanRuiLiu/.github/.github/workflows/deploy.yml@d323561f4e81810819c2bead813b660253a31e55
+    uses: RyanRuiLiu/.github/.github/workflows/deploy.yml@main
     with:
       hook: deploy-status-panel
     secrets:
-      WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+      DEPLOY_WEBHOOK_SECRET: ${{ secrets.DEPLOY_WEBHOOK_SECRET }}
