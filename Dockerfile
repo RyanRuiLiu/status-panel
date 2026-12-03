@@ -1,4 +1,5 @@
-FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim AS builder
+FROM python:3.15.2-slim-bookworm AS builder
+COPY --from=ghcr.io/astral-sh/uv:0.13.7 /uv /uvx /bin/
 WORKDIR /app
 COPY server/pyproject.toml server/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
@@ -8,7 +9,7 @@ COPY server/alembic ./alembic
 COPY server/alembic.ini ./
 RUN uv sync --frozen --no-dev
 
-FROM python:3.13.18-slim-bookworm
+FROM python:3.15.2-slim-bookworm
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY --from=builder /app/app ./app

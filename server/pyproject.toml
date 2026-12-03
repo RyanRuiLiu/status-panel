@@ -10,7 +10,7 @@ module-root = ""
 name = "status-panel"
 version = "2.0.2"
 description = "状态面板"
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
@@ -54,7 +54,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 include = ["app", "tests"]
 exclude = [".venv"]
 typeCheckingMode = "strict"
-pythonVersion = "3.13"
+pythonVersion = "3.15"
 reportMissingTypeStubs = false  # apscheduler 3.x 无 py.typed
 
 # 测试目录：夹具参数类型由 pytest 注入，关闭 strict 特有的 unknown 系报告（其余检查保留）

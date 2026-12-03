@@ -43,7 +43,7 @@ status-panel/
 
 ### 后端
 
-前置：Python 3.13、[uv](https://docs.astral.sh/uv/)。
+前置：Python 3.15、[uv](https://docs.astral.sh/uv/)。
 
 ```bash
 cp status-panel.env.example status-panel.env             # 部署配置；填入实际值，不入库
