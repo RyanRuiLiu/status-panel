@@ -8,7 +8,7 @@ COPY server/alembic ./alembic
 COPY server/alembic.ini ./
 RUN uv sync --frozen --no-dev
 
-FROM python:3.13-slim-bookworm
+FROM python:3.15-slim-bookworm
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY --from=builder /app/app ./app
