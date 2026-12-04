@@ -7,6 +7,7 @@ __pycache__/
 .env
 .env.local
 compose.env
+litestream.env
 .probe/
 .pytest_cache/
 .coverage
@@ -17,7 +18,6 @@ htmlcov/
 # 日志与数据
 logs/
 data/
-backup/
 *.log
 *.db
 *.db-wal

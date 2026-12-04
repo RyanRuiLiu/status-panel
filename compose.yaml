@@ -57,10 +57,11 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
     user: "33:33"
+    env_file:
+      - litestream.env
     command: ["replicate"]
     volumes:
       - ./data:/data
-      - ./backup:/backup
       - ./litestream.yml:/etc/litestream.yml:ro
     read_only: true
     tmpfs:
