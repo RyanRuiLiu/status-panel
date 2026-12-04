@@ -27,10 +27,10 @@ server/__pycache__
 # 环境与运行数据
 server/.env
 compose.env
-status-panel.env
-status-panel.env.example
-status-panel.local.env
-status-panel.local.env.example
+.env
+.env.example
+.env.local
+.env.local.example
 server/data
 data
 backup

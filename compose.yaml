@@ -8,7 +8,7 @@ services:
     restart: "no"
     user: "33:33"
     env_file:
-      - status-panel.env
+      - .env
     environment:
       DB_PATH: /data/status-panel.db
     volumes:
@@ -33,7 +33,7 @@ services:
     restart: unless-stopped
     user: "33:33"
     env_file:
-      - status-panel.env
+      - .env
     environment:
       DB_PATH: /data/status-panel.db
     volumes:
