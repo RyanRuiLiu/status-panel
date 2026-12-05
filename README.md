@@ -14,7 +14,7 @@
 
 ## 技术栈
 
-- **服务端**：FastAPI · SQLAlchemy（async）+ SQLite（WAL）· Alembic · APScheduler · httpx · LiteStream（WAL 实时副本）
+- **服务端**：FastAPI · SQLAlchemy（async）+ SQLite（WAL）· Alembic · APScheduler · httpx
 - **小程序**：原生 TypeScript，运行时零 npm 依赖
 - **质量门**：pytest + pyright（strict）+ ruff，CI 全绿方可合入；Dependabot 周更四生态
 - **部署**：Docker Compose（非 root、只读根文件系统、cap_drop ALL）+ Caddy 自动 TLS + 签名 webhook 自动部署
@@ -33,9 +33,8 @@ status-panel/
 │   ├── alembic/              # 数据库迁移
 │   └── tests/                # 契约测试（respx 全链路 mock）
 ├── miniprogram/              # 微信小程序客户端（页面、utils、typings）
-├── compose.yaml              # migrate（一次性）+ 应用 + LiteStream 三服务编排
-├── Dockerfile                # 服务端镜像（uv 双段构建，非 root 运行）
-└── litestream.yml            # B2 副本配置
+├── compose.yaml              # migrate（一次性）+ 应用两服务编排
+└── Dockerfile                # 服务端镜像（uv 双段构建，非 root 运行）
 ```
 
 ## 快速开始
@@ -53,7 +52,7 @@ uv run --env-file ../.env --env-file ../.env.local \
   uvicorn app.main:app --reload --port 8000
 ```
 
-`.env` 是部署配置的唯一来源；`.env.local` 仅承载本地专用键，不参与部署加密。仓库根 `data/` 保存数据库与登录会话；数据库副本由 B2 远端保存。服务器上的 `compose.env` 仅用于 Compose 变量插值，不承载应用配置。
+`.env` 是部署配置的唯一来源；`.env.local` 仅承载本地专用键，不参与部署加密。仓库根 `data/` 保存数据库与登录会话；数据库副本由 infra 统一备份到 Cloudflare R2。服务器上的 `compose.env` 仅用于 Compose 变量插值，不承载应用配置。
 
 校验命令（与 CI 一致）：
 
@@ -110,9 +109,9 @@ npm run check
 | --- | --- |
 | 应用目录 | `/opt/status-panel` |
 | 数据 | `/opt/status-panel/data`（容器内 `/data`） |
-| 备份 | B2 私有桶 `ryanliu-status-panel-backup`（7 天保留） |
+| 备份 | 由 infra 统一管理（Cloudflare R2 单一备份桶 `ryanliu-backup`，7 天保留） |
 | 应用配置 | `/opt/status-panel/.env`（600，不入库） |
-| Compose 插值 | `/opt/status-panel/compose.env`（`IMAGE`、`LITESTREAM_IMAGE`；600，不入库） |
+| Compose 插值 | `/opt/status-panel/compose.env`（`IMAGE`；600，不入库） |
 | 镜像标签 | `main`（单可变标签，与 compose 对应） |
 
 容器用户与运行数据属主均为 `33:33`。

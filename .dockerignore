@@ -10,7 +10,6 @@ server/tests
 server/scripts
 README.md
 compose.yaml
-litestream.yml
 .gitignore
 .gitattributes
 
@@ -31,7 +30,5 @@ compose.env
 .env.example
 .env.local
 .env.local.example
-litestream.env
-litestream.env.example
 server/data
 data
