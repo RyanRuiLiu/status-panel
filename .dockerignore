@@ -4,10 +4,8 @@
 .zcode
 
 # 非镜像内容
-deploy
 miniprogram
 server/tests
-server/scripts
 README.md
 compose.yaml
 .gitignore
@@ -19,8 +17,6 @@ server/.coverage
 server/.probe
 server/.pytest_cache
 server/.ruff_cache
-server/.mypy_cache
-server/.import_linter_cache
 server/__pycache__
 
 # 环境与运行数据
