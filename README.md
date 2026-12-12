@@ -52,7 +52,7 @@ uv run --env-file ../.env --env-file ../.env.local \
   uvicorn app.main:app --reload --port 8000
 ```
 
-`.env` 是部署配置的唯一来源；`.env.local` 仅承载本地专用键，不参与部署加密。仓库根 `data/` 保存数据库与登录会话；数据库副本由 infra 统一备份到 Cloudflare R2。服务器上的 `compose.env` 仅用于 Compose 变量插值，不承载应用配置。
+`.env` 是本地编辑副本；服务器运行时配置由 infra 的 `secrets/status-panel.env.enc` 解密生成，变更通过 infra 的 `set-project-env.ps1` 提交并部署。`.env.local` 仅承载本地专用键，不参与部署加密。仓库根 `data/` 保存数据库与登录会话；数据库副本由 infra 统一备份到 Cloudflare R2。服务器上的 `compose.env` 仅用于 Compose 变量插值，不承载应用配置。
 
 校验命令（与 CI 一致）：
 
@@ -103,7 +103,7 @@ npm run check
 
 ## 部署
 
-推送 `main` 后自动执行：CI 构建镜像 → 推送 ACR（单一 `main` 标签）→ 以提交 SHA 与镜像 digest 签名的 webhook 触发服务器 `deploy.sh status-panel` → 服务器检出该 SHA 的配置、按 `main@digest` 拉取镜像、健康检查并写入发布记录。回滚 = 在服务器执行 `deploy.sh status-panel rollback`。
+推送 `main` 后自动执行：CI 构建镜像 → 推送 ACR（单一 `main` 标签）→ 以提交 SHA 与镜像 digest 签名的 webhook 触发服务器 `deploy.sh status-panel release` → 服务器校验 SOPS 环境、检出该 SHA 的配置、按 `main@digest` 拉取镜像、健康检查并写入发布记录。回滚在服务器执行 `deploy.sh status-panel rollback`。
 
 | 项 | 值 |
 | --- | --- |
