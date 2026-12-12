@@ -103,7 +103,7 @@ npm run check
 
 ## 部署
 
-推送 `main` 后自动执行：CI 构建镜像 → 双推 GHCR/ACR → 签名 webhook 触发服务器 `deploy.sh status-panel`（`git reset` 至 origin/main → `docker compose pull && up -d` → 健康检查）。回滚 = 在服务器重新部署上一镜像标签。
+推送 `main` 后自动执行：CI 构建镜像 → 推送 ACR（单一 `main` 标签）→ 以提交 SHA 与镜像 digest 签名的 webhook 触发服务器 `deploy.sh status-panel` → 服务器检出该 SHA 的配置、按 `main@digest` 拉取镜像、健康检查并写入发布记录。回滚 = 在服务器执行 `deploy.sh status-panel rollback`。
 
 | 项 | 值 |
 | --- | --- |
@@ -112,7 +112,7 @@ npm run check
 | 备份 | 由 infra 统一管理（Cloudflare R2 单一备份桶 `ryanliu-backup`，7 天保留） |
 | 应用配置 | `/opt/status-panel/.env`（600，不入库） |
 | Compose 插值 | `/opt/status-panel/compose.env`（`IMAGE`；600，不入库） |
-| 镜像标签 | `main`（单可变标签，与 compose 对应） |
+| 镜像标签 | `main`（单可变标签；部署按 digest 固定） |
 
 容器用户与运行数据属主均为 `33:33`。
 

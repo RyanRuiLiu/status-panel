@@ -35,5 +35,6 @@ jobs:
     uses: RyanRuiLiu/.github/.github/workflows/deploy.yml@main
     with:
       hook: deploy-status-panel
+      digest: ${{ needs.docker.outputs.digest }}
     secrets:
       DEPLOY_WEBHOOK_SECRET: ${{ secrets.DEPLOY_WEBHOOK_SECRET }}
