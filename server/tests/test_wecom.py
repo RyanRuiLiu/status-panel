@@ -14,11 +14,11 @@ from app.integrations.wecom import (
     WeComError,
 )
 
-SEND_URL = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send"
+TEST_URL = "https://example.test/webhook"
 
 
-def make_bot(key: str = "test-key") -> WeComBot:
-    return WeComBot(httpx.AsyncClient(trust_env=False), key)
+def make_bot(url: str = TEST_URL) -> WeComBot:
+    return WeComBot(httpx.AsyncClient(trust_env=False), url)
 
 
 def card() -> TextNoticeCard:
@@ -35,7 +35,7 @@ def card() -> TextNoticeCard:
 @respx.mock
 async def test_send_card_payload_contract():
     bot = make_bot()
-    route = respx.post(SEND_URL).mock(
+    route = respx.post(TEST_URL).mock(
         return_value=Response(200, json={"errcode": 0, "errmsg": "ok"})
     )
 
@@ -50,13 +50,13 @@ async def test_send_card_payload_contract():
 @respx.mock
 async def test_send_card_errcode_nonzero_raises():
     bot = make_bot()
-    respx.post(SEND_URL).mock(
+    respx.post(TEST_URL).mock(
         return_value=Response(200, json={"errcode": 42045, "errmsg": "wrong json format"})
     )
     with pytest.raises(WeComError):
         await bot.send_text_notice_card(card())
 
 
-def test_disabled_bot_has_no_key():
-    assert make_bot(key="").enabled is False
-    assert make_bot(key="k").enabled is True
+def test_disabled_bot_has_no_url():
+    assert make_bot(url="").enabled is False
+    assert make_bot().enabled is True

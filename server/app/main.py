@@ -40,7 +40,7 @@ async def lifespan(app: FastAPI):
     client = NtuPaymentClient(
         http, settings, session_path=Path(settings.db_path).parent / "session.json"
     )
-    bot = WeComBot(http, settings.wecom_bot_key)
+    bot = WeComBot(http, settings.wecom_webhook_url)
     mfa = MfaService(client)
     poller = ElectricityPoller(client, ElectricityRepository(session_factory), bot, settings, mfa)
 

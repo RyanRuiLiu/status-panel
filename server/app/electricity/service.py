@@ -30,6 +30,7 @@ from app.integrations.wecom import (
     CardSource,
     TextNoticeCard,
     WeComBot,
+    WeComError,
 )
 
 logger = logging.getLogger(__name__)
@@ -259,7 +260,11 @@ class ElectricityPoller:
             datetime.now(UTC),
             {"token": token},
         )
-        await self._bot.send_text_notice_card(card)
+        try:
+            await self._bot.send_text_notice_card(card)
+        except WeComError as e:
+            logger.error("多因子认证卡片发送失败：%s", e)
+            return
         logger.info("多因子认证：卡片已发送")
 
     async def _alert(self, kind: str, detail: str) -> None:
@@ -296,7 +301,10 @@ class ElectricityPoller:
         if not self._bot.enabled:
             return
         card = _build_card(self._cards[kind], self._notify, datetime.now(UTC), values)
-        await self._bot.send_text_notice_card(card)
+        try:
+            await self._bot.send_text_notice_card(card)
+        except WeComError as e:
+            logger.error("通知发送失败 [%s]：%s", kind, e)
 
     async def _last_success_text(self) -> str:
         latest = await self._repository.latest_balance()

@@ -7,7 +7,6 @@ import json
 from pathlib import Path
 from typing import Literal, NotRequired, TypedDict, cast
 
-from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -54,16 +53,8 @@ class Settings(BaseSettings):
 
     db_path: str = "data/status-panel.db"
 
-    # 企业微信群机器人（空 = 禁用告警；填纯 key 或完整 webhook URL 均可）
-    wecom_bot_key: str = ""
-
-    @field_validator("wecom_bot_key", mode="before")
-    @classmethod
-    def _normalize_webhook_key(cls, v: object) -> object:
-        """粘贴完整 webhook URL 时自动截取 key 参数（确定性归一，非推断）。"""
-        if isinstance(v, str) and "key=" in v:
-            return v.split("key=", 1)[1].strip()
-        return v.strip() if isinstance(v, str) else v
+    # 企业微信群机器人 webhook（完整 URL；空 = 禁用告警）
+    wecom_webhook_url: str = ""
 
     def load_laundry_machines(self) -> list[dict[str, str]]:
         """读取洗衣机域配置（文件按域留扩展位，machines 为其中一项）。"""

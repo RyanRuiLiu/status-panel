@@ -92,7 +92,7 @@ npm run check
 | --- | --- | --- |
 | 认证 | `CAS_USERNAME` / `CAS_PASSWORD` | 学校统一身份认证凭据（密码错误 5 次锁号，勿试错） |
 | 认证 | `CAS_BROWSER_FINGERPRINT` | 服务器专用可信浏览器指纹（32 位十六进制；必填） |
-| 告警 | `WECOM_BOT_KEY` | 企业微信群机器人；留空禁用告警 |
+| 告警 | `WECOM_WEBHOOK_URL` | 企业微信群机器人完整 webhook URL；留空禁用告警 |
 | 房间 | `NTU_XIAOQU_ID` / `NTU_LOUDONG_ID` / `NTU_ROOM_ID` | 抓取房间（单房间，必填） |
 | 浴室 | `SHOWER_BASE_URL` / `SHOWER_DEVICE_ID` | ntu-shower 服务端地址与目标设备 |
 | 本地覆盖 | `DB_PATH` | 由 `.env.local` 提供，模板值 `../data/status-panel.db`，相对 `server/` 解析到仓库根 `data/`；容器内由 compose 覆盖为 `/data/status-panel.db` |

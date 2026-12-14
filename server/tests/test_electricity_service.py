@@ -30,7 +30,7 @@ def repo(session_factory) -> ElectricityRepository:
 def capture_bot() -> tuple[WeComBot, list[dict]]:
     """发送捕获替身：记录 payload，不触网。"""
     sent: list[dict] = []
-    bot = WeComBot(httpx.AsyncClient(trust_env=False), key="k")
+    bot = WeComBot(httpx.AsyncClient(trust_env=False), url="k")
 
     async def fake_send(card) -> None:
         sent.append(
@@ -255,7 +255,7 @@ async def test_poller_disabled_bot_skips_send(session_factory):
     err = NtuCaptchaRequiredError("学校要求滑块验证码，需人工登录一次恢复会话")
     client = FakeNtuClient([err, 98.0])
     bot, sent = capture_bot()
-    disabled = WeComBot(httpx.AsyncClient(trust_env=False), key="")
+    disabled = WeComBot(httpx.AsyncClient(trust_env=False), url="")
     disabled.send_text_notice_card = bot.send_text_notice_card
     poller = ElectricityPoller(client, repo(session_factory), disabled, make_settings())
 

@@ -1,15 +1,14 @@
 """企业微信群机器人薄封装。
 
-template_card/text_notice 全字段封装；发送层统一校验 errcode 契约，
-限频（20 条/分钟）由告警策略层保证。字段长度"建议"值不做强校验（服务端为准）。
+template_card/text_notice 全字段封装；发送层直连完整 webhook URL（官方接口
+形态），统一校验 errcode 契约，限频（20 条/分钟）由告警策略层保证。字段长度
+"建议"值不做强校验（服务端为准），列表长度等硬性上限按官方规范校验。
 """
 
 from typing import Any, Literal
 
 import httpx
-from pydantic import BaseModel
-
-SEND_URL = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send"
+from pydantic import BaseModel, Field
 
 
 class WeComError(Exception):
@@ -88,21 +87,23 @@ class TextNoticeCard(BaseModel):
     emphasis_content: CardEmphasisContent | None = None
     quote_area: CardQuoteArea | None = None
     sub_title_text: str | None = None
-    horizontal_content_list: list[CardHorizontalItem] = []
-    jump_list: list[CardJumpItem] = []
+    horizontal_content_list: list[CardHorizontalItem] = Field(
+        default_factory=list[CardHorizontalItem], max_length=6
+    )
+    jump_list: list[CardJumpItem] = Field(default_factory=list[CardJumpItem], max_length=3)
     card_action: CardAction
 
 
 class WeComBot:
-    """群机器人客户端。key 为空 = 告警禁用（调用方通过 enabled 判断跳过）。"""
+    """群机器人客户端。url 为空 = 告警禁用（调用方通过 enabled 判断跳过）。"""
 
-    def __init__(self, http: httpx.AsyncClient, key: str):
+    def __init__(self, http: httpx.AsyncClient, url: str):
         self._http = http
-        self._key = key
+        self._url = url
 
     @property
     def enabled(self) -> bool:
-        return bool(self._key)
+        return bool(self._url)
 
     async def send_text_notice_card(self, card: TextNoticeCard) -> None:
         """文本通知模板卡片。"""
@@ -111,7 +112,7 @@ class WeComBot:
         )
 
     async def _send(self, payload: dict[str, Any]) -> None:
-        resp = await self._http.post(SEND_URL, params={"key": self._key}, json=payload)
+        resp = await self._http.post(self._url, json=payload)
         result = resp.json()
         if result["errcode"] != 0:
             raise WeComError(
