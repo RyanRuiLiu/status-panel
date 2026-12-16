@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,8 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: "0.13.14"
+          enable-cache: true
       - run: uv lock --check
-      - run: uv sync
+      - run: uv sync --frozen
       - run: uv run python -c "import tomllib, importlib.metadata as metadata; from pathlib import Path; declared = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']['version']; installed = metadata.version('status-panel'); assert declared == installed, (declared, installed)"
       - run: uv run ruff check app tests
       - run: uv run ruff format --check app tests
@@ -40,7 +44,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
-          node-version: 26
+          node-version: "26.15.0"
           cache: npm
           cache-dependency-path: miniprogram/package-lock.json
       - run: npm ci

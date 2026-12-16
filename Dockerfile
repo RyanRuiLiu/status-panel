@@ -1,5 +1,5 @@
 FROM python:3.15.3-slim-bookworm AS builder
-COPY --from=ghcr.io/astral-sh/uv:0.13.7 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.13.14 /uv /uvx /bin/
 WORKDIR /app
 COPY server/pyproject.toml server/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project

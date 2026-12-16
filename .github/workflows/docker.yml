@@ -16,7 +16,7 @@ jobs:
   docker:
     permissions:
       contents: read
-    uses: RyanRuiLiu/.github/.github/workflows/docker.yml@main
+    uses: RyanRuiLiu/.github/.github/workflows/docker.yml@db79402b338497a8c88c5cad1b99161dcbf2d31a
     with:
       tags: |
         type=ref,event=branch
@@ -32,7 +32,7 @@ jobs:
     concurrency:
       group: deploy-status-panel
       cancel-in-progress: false
-    uses: RyanRuiLiu/.github/.github/workflows/deploy.yml@main
+    uses: RyanRuiLiu/.github/.github/workflows/deploy.yml@db79402b338497a8c88c5cad1b99161dcbf2d31a
     with:
       hook: deploy-status-panel
       digest: ${{ needs.docker.outputs.digest }}

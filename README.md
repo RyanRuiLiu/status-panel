@@ -52,7 +52,7 @@ uv run --env-file ../.env --env-file ../.env.local \
   uvicorn app.main:app --reload --port 8000
 ```
 
-`.env` 是本地编辑副本；服务器运行时配置由 infra 的 `secrets/status-panel.env.enc` 解密生成，变更通过 infra 的 `set-project-env.ps1` 提交并部署。`.env.local` 仅承载本地专用键，不参与部署加密。仓库根 `data/` 保存数据库与登录会话；数据库副本由 infra 统一备份到 Cloudflare R2。服务器上的 `compose.env` 仅用于 Compose 变量插值，不承载应用配置。
+`.env` 是本地编辑副本；服务器运行时配置由 infra 的 `secrets/status-panel.env.enc` 解密生成，变更通过 infra 的 `set-project-env.ps1` 提交并部署。`.env.local` 仅承载本地专用键，不参与部署加密。仓库根 `data/` 保存数据库与登录会话；infra 每日在线生成 SQLite 一致性副本，并将 `session.json` 作为独立文件对象一并备份到 Cloudflare R2。两类对象处于同一项目快照，但不构成同一事务时刻；恢复后需检查登录会话状态。服务器上的 `compose.env` 仅用于 Compose 变量插值，不承载应用配置。
 
 校验命令（与 CI 一致）：
 
@@ -74,7 +74,7 @@ docker compose up -d --build
 
 ### 小程序
 
-前置：Node 26、微信开发者工具。详见 [miniprogram/README.md](miniprogram/README.md)。
+前置：Node 26.15.0、微信开发者工具。详见 [miniprogram/README.md](miniprogram/README.md)。
 
 ```bash
 cd miniprogram
@@ -109,7 +109,7 @@ npm run check
 | --- | --- |
 | 应用目录 | `/opt/status-panel` |
 | 数据 | `/opt/status-panel/data`（容器内 `/data`） |
-| 备份 | 由 infra 统一管理（Cloudflare R2 单一备份桶 `ryanliu-backup`，7 天保留） |
+| 备份 | 由 infra 统一管理：SQLite 在线快照、`session.json` 与其他登记文件写入同一项目 restic 快照；Cloudflare R2 桶为 `ryanliu-backup`，保留日备 7、周备 5、月备 12 |
 | 应用配置 | `/opt/status-panel/.env`（600，不入库） |
 | Compose 插值 | `/opt/status-panel/compose.env`（`IMAGE`；600，不入库） |
 | 镜像标签 | `main`（单可变标签；部署按 digest 固定） |
