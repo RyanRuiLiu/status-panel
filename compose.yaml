@@ -1,3 +1,7 @@
+# 平台约定（infra 仓库）：镜像由 CI 构建、按 digest 部署；compose.env 提供 IMAGE，
+# 部署脚本注入 TAG（main@sha256:...）。数据在 ./data（属主 33:33）；容器日志走主机
+# journald，不在 compose 里配置 logging。入口由平台 Caddy 在外部 web 网络上反代到
+# status-panel:8000；应用不发布公网端口。
 # 单实例约束：SQLite 写锁 + 调度器不可重复注册，禁止扩容副本数
 services:
   migrate:
