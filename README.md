@@ -41,7 +41,7 @@ status-panel/
 
 ### 后端
 
-前置：Python 3.15、[uv](https://docs.astral.sh/uv/)。
+前置：Python 3.15.3、[uv](https://docs.astral.sh/uv/) 0.13.14。
 
 ```bash
 cp .env.example .env                 # 部署配置；填入实际值，不入库
