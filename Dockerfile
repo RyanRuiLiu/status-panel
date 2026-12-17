@@ -6,7 +6,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     pip install --no-cache-dir uv==0.13.14
 
 WORKDIR /app
-COPY server/pyproject.toml server/uv.lock ./
+COPY server/pyproject.toml server/uv.lock server/.python-version ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-install-project
 COPY server/app ./app
