@@ -27,14 +27,14 @@ status-panel/
 ├── .env.local.example              # 本地覆盖模板（复制为 .env.local）
 ├── compose.env                     # Compose 插值（服务器生成，未跟踪）
 ├── data/                           # 运行数据（未跟踪）
-├── server/                   # FastAPI 服务端、配置与测试（uv 管理）
-│   ├── app/                  # electricity 域模块 + ntu/wecom 集成层
-│   ├── config/               # 洗衣机清单与告警文案（随镜像发布，改后需重建）
-│   ├── alembic/              # 数据库迁移
-│   └── tests/                # 契约测试（respx 全链路 mock）
-├── miniprogram/              # 微信小程序客户端（页面、utils、typings）
-├── compose.yaml              # migrate（一次性）+ 应用两服务编排
-└── Dockerfile                # 服务端镜像（uv 双段构建，非 root 运行）
+├── server/                         # FastAPI 服务端、配置与测试（uv 管理）
+│   ├── app/                        # electricity 域模块 + ntu/wecom 集成层
+│   ├── config/                     # 洗衣机清单与告警文案（随镜像发布，改后需重建）
+│   ├── alembic/                    # 数据库迁移
+│   └── tests/                      # 契约测试（respx 全链路 mock）
+├── miniprogram/                    # 微信小程序客户端（页面、utils、typings）
+├── compose.yaml                    # migrate（一次性）+ 应用两服务编排
+└── Dockerfile                      # 服务端镜像（uv 双段构建，非 root 运行）
 ```
 
 ## 快速开始
@@ -74,7 +74,7 @@ docker compose up -d --build
 
 ### 小程序
 
-前置：Node 26.15.0、微信开发者工具。详见 [miniprogram/README.md](miniprogram/README.md)。
+前置：Node.js 26.15.0、微信开发者工具。详见 [miniprogram/README.md](miniprogram/README.md)。
 
 ```bash
 cd miniprogram
