@@ -5,7 +5,7 @@
 # 单实例约束：SQLite 写锁 + 调度器不可重复注册，禁止扩容副本数
 services:
   migrate:
-    image: ${IMAGE:-status-panel}:${TAG:-local}
+    image: ${IMAGE}:${TAG}
     build:
       context: .
       dockerfile: Dockerfile
@@ -27,7 +27,7 @@ services:
     command: ["alembic", "upgrade", "head"]
 
   status-panel:
-    image: ${IMAGE:-status-panel}:${TAG:-local}
+    image: ${IMAGE}:${TAG}
     build:
       context: .
       dockerfile: Dockerfile
