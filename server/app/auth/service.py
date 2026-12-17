@@ -68,7 +68,7 @@ class MfaPending:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, raw: dict[str, Any]) -> "MfaPending":
+    def from_dict(cls, raw: dict[str, Any]) -> MfaPending:
         return cls(
             token_hash=str(raw["token_hash"]),
             csrf_hash=str(raw["csrf_hash"]),
@@ -115,7 +115,7 @@ class MfaService:
         if isinstance(raw, dict):
             try:
                 self._pending = MfaPending.from_dict(raw)
-            except (KeyError, TypeError, ValueError):
+            except KeyError, TypeError, ValueError:
                 logger.warning("多因子认证：待验证状态不可解析，已忽略")
                 self._pending = None
             else:

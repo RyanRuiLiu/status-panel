@@ -71,7 +71,7 @@ class MfaPage:
         }
 
     @classmethod
-    def from_dict(cls, raw: Mapping[str, object]) -> "MfaPage":
+    def from_dict(cls, raw: Mapping[str, object]) -> MfaPage:
         """从会话文件恢复；字段缺失或类型不符即抛 ValueError。"""
 
         def text(key: str) -> str:
