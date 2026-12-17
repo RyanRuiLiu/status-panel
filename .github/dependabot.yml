@@ -1,22 +1,44 @@
+# Dependabot 依赖更新。官方文档：
+# https://docs.github.com/en/code-security/dependabot/dependabot-options-reference
+# patch/minor 分组后由 dependabot-auto-merge.yml 在 required checks 全绿后自动合并；
+# major 与预发布版本留人工审阅。ignore 只保留兼容性约束。
 version: 2
 updates:
   - package-ecosystem: "uv"
     directory: "/server"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 10
     commit-message:
       prefix: "build(deps)"
+    groups:
+      uv-patch-minor:
+        patterns: ["*"]
+        update-types: ["patch", "minor"]
   - package-ecosystem: "npm"
     directory: "/miniprogram"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 10
     commit-message:
       prefix: "build(deps)"
+    groups:
+      npm-patch-minor:
+        patterns: ["*"]
+        update-types: ["patch", "minor"]
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      docker-patch-minor:
+        patterns: ["*"]
+        update-types: ["patch", "minor"]
     ignore:
+      # 生产基镜像与 uv 版本自行固定主线，忽略兼容性受限的主次版本升级。
       - dependency-name: "python"
         update-types:
           - "version-update:semver-major"
@@ -25,11 +47,14 @@ updates:
         update-types:
           - "version-update:semver-major"
           - "version-update:semver-minor"
-    commit-message:
-      prefix: "build(deps)"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 10
     commit-message:
       prefix: "build(deps)"
+    groups:
+      actions-patch-minor:
+        patterns: ["*"]
+        update-types: ["patch", "minor"]
