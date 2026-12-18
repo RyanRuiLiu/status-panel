@@ -189,7 +189,7 @@ class MfaService:
         return hmac.compare_digest(pending.csrf_hash, _hash(csrf))
 
     async def auto_resend(self) -> str | None:
-        """轮询兜底：验证码过期且未达重发上限时自动重发；返回页面 token。
+        """轮询重试：验证码过期且未达重发上限时自动重发；返回页面 token。
 
         容器重启后原始 token 不在内存：此时生成新 token 并更新哈希，
         旧链接失效，卡片与短信使用新链接。

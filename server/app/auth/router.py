@@ -63,7 +63,7 @@ async def _form_fields(request: Request) -> dict[str, str]:
 
 
 async def _query_after_verify(request: Request) -> None:
-    """验证成功后立即复用现有轮询查询并写采样；失败由下一轮轮询兜底。"""
+    """验证成功后立即复用现有轮询查询并写入采样；失败时由下一轮轮询自动恢复。"""
     poller = getattr(request.app.state, "poller", None)
     if poller is None:
         return

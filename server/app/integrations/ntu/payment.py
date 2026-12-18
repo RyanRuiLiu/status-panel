@@ -264,7 +264,7 @@ class NtuPaymentClient:
             part.replace(self._session_path)
             self._session_path.chmod(0o600)
         except OSError as e:
-            logger.warning("会话落盘失败（下次完整登录兜底）：%s", e)
+            logger.warning("会话持久化失败，下次将执行完整登录：%s", e)
 
     async def _restore_session(self) -> None:
         logger.info("业务会话过期，触发自愈")
