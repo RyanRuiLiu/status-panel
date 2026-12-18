@@ -16,7 +16,7 @@
 
 - **服务端**：FastAPI · SQLAlchemy（async）+ SQLite（WAL）· Alembic · APScheduler · httpx
 - **小程序**：原生 TypeScript，运行时零 npm 依赖
-- **质量门**：pytest + pyright（strict）+ ruff，CI 全绿方可合入；Dependabot 周更四生态
+- **质量门**：pytest、pyright strict 模式、ruff，CI 全部通过后方可合并；Dependabot 每周更新四类生态
 - **部署**：Docker Compose（非 root、只读根文件系统、cap_drop ALL）+ Caddy 自动 TLS + 签名 webhook 自动部署
 
 ## 仓库结构

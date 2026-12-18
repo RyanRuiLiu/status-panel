@@ -1,11 +1,11 @@
 name: ci
 
-# 人工改动直接推 main，因此 main 推送也必须跑完整质量门；PR 用于 Dependabot
-# 与需要审阅的变更。
+# 人工变更直接推送至 main，因此 main 分支推送同样必须执行完整质量检查；PR 用于
+# Dependabot 及需要审阅的变更。
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  # 只取消 PR 的过期运行：main 是部署链的源头（docker→deploy），中途取消
-  # 会把部署掐在半路。
+  # 仅取消 PR 的过期运行：main 是部署链路的起点（docker→deploy），中途取消会
+  # 导致部署中断。
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 on:
