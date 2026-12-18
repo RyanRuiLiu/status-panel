@@ -103,7 +103,7 @@ npm run check
 
 ## 部署
 
-推送 `main` 后自动执行：CI 构建镜像 → 推送 ACR（单一 `main` 标签）→ 以提交 SHA 与镜像 digest 签名的 webhook 触发服务器 `deploy.sh status-panel release` → 服务器校验 SOPS 环境、检出该 SHA 的配置、按 `main@digest` 拉取镜像、健康检查并写入发布记录。回滚在服务器执行 `deploy.sh status-panel rollback`。
+推送 `main` 后自动执行：CI 构建镜像 → 推送 ACR（单一 `main` 标签）→ 以提交 SHA 与镜像 digest 签名的 webhook 触发服务器 `deploy status-panel release` → 服务器校验 SOPS 环境、检出该 SHA 的配置、按 `main@digest` 拉取镜像、健康检查并写入发布记录。回滚在服务器执行 `deploy status-panel rollback`。
 
 | 项 | 值 |
 | --- | --- |
