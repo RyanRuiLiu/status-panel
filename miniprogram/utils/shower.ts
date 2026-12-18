@@ -3,10 +3,10 @@
 接口契约（ntu-shower 公开只读端点，架构文档定为用户面无凭据查询）：
 - GET {base_url}/api/v1/doors?device_id=… → 喷头现态数组（每行含 reported_at 采集时刻）。
 
-数据新鲜度：不用设备在线状态另发请求，直接取各行 reported_at 最大值——
-它如实反映快照新旧，设备离线时自然停走，单请求即诚实。
-状态中文名是 ntu-shower 的单一数据源（doors/schemas 的 _STATE_LABELS），照抄映射；
-未知新状态原样透传原文。隐私边界：不读取 last_used_cert 等人相关字段。
+数据新鲜度：不额外请求设备在线状态，直接取各行 reported_at 的最大值；
+该值如实反映快照新旧，设备离线时停止更新，单个请求即可准确表达状态。
+状态中文名以 ntu-shower 为唯一来源（doors/schemas 的 _STATE_LABELS），此处同步映射；
+未知状态原样透传原始值。隐私边界：不读取 last_used_cert 等用户相关字段。
 */
 
 import { REQUEST_TIMEOUT_MS } from '../config'

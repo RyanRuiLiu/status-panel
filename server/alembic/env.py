@@ -15,7 +15,7 @@ from app.electricity import models as electricity_models  # noqa: F401
 # access to the values within the .ini file in use.
 config = context.config
 
-# 连接串来自应用配置（.env / 环境变量），不写死在 alembic.ini；目标目录不存在则创建
+# 连接串来自应用配置（.env 或环境变量），不硬编码于 alembic.ini；目标目录不存在时创建。
 settings = Settings()
 Path(settings.db_path).parent.mkdir(parents=True, exist_ok=True)
 config.set_main_option("sqlalchemy.url", f"sqlite+aiosqlite:///{settings.db_path}")

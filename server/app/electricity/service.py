@@ -161,7 +161,7 @@ class MfaCoordinator(Protocol):
 
 
 class ElectricityPoller:
-    """定时抓取编排：抓取配置房间 → 落库 → 按状态转换推送通知卡片。"""
+    """定时抓取编排：抓取配置房间、写入数据库，并按状态转换推送通知卡片。"""
 
     def __init__(
         self,

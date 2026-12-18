@@ -13,7 +13,7 @@ from cryptography.hazmat.primitives.padding import PKCS7
 
 from .errors import NtuContractError
 
-# 学校 encrypt.js 的随机字符集（原文照抄：去除易混淆字符的 49 字符表）
+# 学校 encrypt.js 使用的随机字符集（原文值：去除易混淆字符后的 49 字符表）。
 _AES_CHARS = "ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678"
 
 
